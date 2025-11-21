@@ -1,0 +1,27 @@
+<?php
+
+namespace IstiakShams\ShortURL\Tests\Unit\Models\ShortURL;
+
+use IstiakShams\ShortURL\Models\ShortURL;
+use IstiakShams\ShortURL\Tests\Unit\TestCase;
+
+final class ShortURLFactoryTest extends TestCase
+{
+    public function test_that_the_short_url_model_factory_works_fine(): void
+    {
+        $shortURL = ShortURL::factory()->create();
+
+        $deactivatedShortURL = ShortURL::factory()->deactivated()->create();
+
+        $inactiveShortURL = ShortURL::factory()->inactive()->create();
+
+        $this->assertDatabaseCount('short_urls', 3)
+            ->assertModelExists($shortURL)
+            ->assertModelExists($deactivatedShortURL)
+            ->assertModelExists($inactiveShortURL);
+
+        $this->assertTrue($shortURL->activated_at !== null && $shortURL->deactivated_at == null);
+        $this->assertTrue($deactivatedShortURL->activated_at !== null && $deactivatedShortURL->deactivated_at !== null);
+        $this->assertTrue($inactiveShortURL->activated_at == null && $inactiveShortURL->deactivated_at == null);
+    }
+}
